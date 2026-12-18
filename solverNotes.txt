@@ -1,0 +1,148 @@
+Hello! If you're looking for my summarized explanations of all my methods, go check sudokuMethods.txt
+this file is largely incoherent rambling with possibly many spelling errors and certainly many grammar errors
+if you want to read my mad ramblings, be my guest:
+(the first bit is fairly neat as it was rephrasing from my original attempt, but it spirals fast)
+
+thank you sudokuwiki.org! the documentation and explanations of these methods are amazing!
+
+SUDOKU TERMINOLOLOGY:
+CELL: a single tile, there are 81 in a 9x9 grid
+ROW: a group of cells that form a horizontal line
+COLUMN: a group of cells that form a vertical line
+BOX: the smaller grids in a sudoku, there are nine 3x3 boxes on a 9x9 grid
+CHUTE: a row or column of boxes, there are six on a 9x9 grid
+UNIT: a box, row, or column
+LINE: a row or column
+SOLUTION: when we are certain that a number is the number for the given cell. (also called a pen/penned number). The big numbers!
+CANDIDATE: a possible option for an empty cell (also called a pencil/pencilmarks). The little guys!
+
+
+METHODS:
+
+NAKED SETS 
+if a unit contains n cells, and among those cells there are n unique candidates, then those candidates must reside exclusively within that cell.
+therefore you can remove any instances of the unqiue candidates from all other cells in the unit
+examples: 
+[2,1] [1,2], this is a naked pair.
+[1,2,4] [1,2,4] [1,2,4], this is a naked triple
+[1,2] [2,4] [4,1] this is also a naked triple (note the three unique candidates)
+[1,2,4] [1,2] [1,4] this is ALSO a naked triple!
+this does also mean that [1] counts as a naked single! therefore you can remove 1 from all other cells in the unit
+on a 9x9 grid, you can only go up to a naked quad before it breaks into smaller naked sets. My theory is that the limit for this is grid size/2, rounded down
+when to use naked sets:
+these are very common! and because naked singles are a part of naked sets, you should use them on grid creation and run them every time a cell changes
+
+
+HIDDEN SETS 
+The inverse of naked sets, if a unit contains n cells has n amount of unique candidates occuring within those cells
+we can be sure that those cells must contain only those numbers, and remove all other candidates among the cells
+examples:
+[1,2,3,4,5,] [1,2,4,6,7,8] if these are the only times that 1 and 4 appear within a unit, we can reduce them to just [1,4] [1,4]
+when to use:
+along with naked sets
+
+INTERSECTION REMOVAL
+formerly seperated into pointing pairs and box line reductions, but they can be combined into one general rule:
+if any candidate occurs more than once in just one unit, and those candidates completely intersect with another unit, 
+we can remove that candidate from every cell in the intsersecting unit outside of the original unit
+examples:
+if all of the '3' candidates in a box create a line, we know that the 3 must be along that line in said box. (pointing pairs)
+if all of the '4' candidates in a line are in the same box, we know that there must be a 4 along that line, in that box (box-line reduction)
+
+
+X-WING/SWORDFISH/JELLYFISH
+this one is a little trickier than the previous, but still relatively simple
+generalized x-wing:
+if there are only two candidates for a value within a unit, and there are also only two candidates for the same value along a different unit of the same type
+and those candidates also align along two seperate, identicaly-typed units
+you can remove all candidates for that value in the latter two units (outside of the mentioned ones)
+swordfish is just a 3x3 x-wing, and jellyfish is just a 4x4 x-wing. I believe that this is the max for a 9x9 grid, but it will increase similarly to naked sets
+generalised fish method: (my own creation, don't trust it fully lol)
+if among n units of a certain type, if all instances of a certain value are within exactly n units of a different type
+remove all instances of said value from said latter units, except for the intersecting values themselves.
+
+3D MEDUSA
+oh boy, here we go. this is the first very advanced technique, but it's also crazy powerful. (copy+pasted from v1 of the solver)
+	oh boy, here we go. First properly advanced technique
+	3D medusa is an extension of simple colouring, however due to it being a direct improvement
+	I have decided to omit simple colouring and instead explain everything here.
+	just to clarify. A bivalue cell is a cell (pencilmark) that contains only two possible candidates
+	a bilocation candidate is a candidate that only appears in two cells in an area
+	with a bilocation candidate we know that one of those two cells must be the number
+	3d medusa uses a logic path to make eliminations based on this
+	to start. Find either a bivalue or bilocation (will be shortened to bival and biloc from now on) cell
+	"color" (sort in some way) the two candidates seperately, for the example I will use green and blue
+	(If it is a bival, then one candidate will be green, the other blue)
+	(if it is biloc, then one of the bilocated candidates will become green, and the other blue)
+	now we can start making the web
+	if there is another bival/biloc attached to said cell, then you can color that similarly
+	make sure that if one candidate is green, the other must be blue.
+	continue this chain until you run out of bivals/bilocs
+	now we have a net of candidates, and because of how we created it, we know that either all of green is a solution
+	or all of blue.
+	now we can start on the fun part. there are multiple rules and contradidictions that can determine which colour is a solution
+	
+	COLOUR DISPROVING METHODS:
+		these methods can prove/disprove an entire colour, as such they should be used first
+		RULE 1, twice in a cell:
+			if the same colour appears twice in a celL (as in two candidates in the cell have that colour)
+			then we know that those colours cannot be the solution, as you can only have one solution in a cell
+			therefore: all candidates of said colour can be eliminated from the board
+			AND all candidates of the other colour can be penned in, as they are solutions!
+		RULE 2, twice in a unit:
+			if a number 'x' appears in the same unit more than once, and the instances share a colour (e.g. two green 7's)
+			then we can determine that said colour (green) cannot be the solution
+			remove all green numbers and pen all blue numbers
+		RULE 6, cell emptied by colour:
+			look at any cell that has no coloured candidates in it (check all)
+			if all of it's candidates can see an identical candidate in the same colour
+			then that colour can be disproven
+			(because if it were the solution, we would have an empty cell)
+		RULE 7, one colour empties a unit:
+			if all of the instances of a number 'x' can see another candidate of number 'x'
+			and all of those candidates are the same colour
+			we can disprove that colour
+			(because if it were true, you would be missing a number in your area)
+	OTHER ELIMINATION METHODS:
+		if you are unable to prove/disprove a colour, the net can often still be used to eliminate a few candidates
+		these should be run only after it is confirmed that you cannot prove or disprove a number
+		RULE 3, two colours in a cell:
+			if both colours appear in one cell, because we know the solution must be one of those two colours
+			we can eliminate any other candidate in that cell.
+			This rule is irrelevent if you are able to disprove one colour entirely
+			it ,should be used last, if you cannot disprove a colour
+		RULE 4 two colours "elsewhere":
+			if an uncolours candidate 'x' can be seen by a candidate 'x' of each colour
+			then we can eliminate the uncoloured candidate
+			(because either way, that candidate would eventually have an identical penned in candidate, so it would be elimiated)
+		RULE 5, two colours unit + cell:
+			if an uncoloured candidate can be seen by an identical coloureed candidate
+			and a candidate of the opposite colour is in the same cell
+			it can be eliminated
+	SPECIAL, RULE 8?
+	this rule was not on the wiki and is of my own invention, so it may not work lol
+	because we know that either all greens are solutions, or all blues are solutions,
+	then if, later on in the puzzle, one of the candidates in the net get's proven to be true/false
+	(either it get's eliminated as a candidate, another candidate is shown to be the solution of that cell, or it is the solution)
+	we then know that every other candidate in that colour is true/false and go through the typical proven/disproven route
+	this could be very useful, but it may be tricky to hold onto old nets and check them constantly
+	perhaps add a cap to the maximum number of nets possible?
+	if you used this technique (will call this method "net layering" for now, just so I can seperate it from medusa)
+	you could go even further, and layer nets together.
+	e.g. a candidate is within multiple nets, if one of those net's gets proven/disproven that candidate is then proven/disproven
+	and as such the other net's that the candidate is in can be proven/disproven
+	setting off a chain reaction that could become very strong
+
+NET lAYERING 
+this is a method of my own invention based on 3d medusa
+	when you are done with your medusa net, if you weren't able to prove/disprove anything, store it instead of deleting it
+	(up to a limit probably lol)
+	from my small testing there is no conflict between different nets being on the same tile
+	however they can still interact, here are some scenarios of what could happen:
+	#1, a colour is proven, and one of the cells it is in also contains a candidate in a different net:
+		we've just proven one of the colours of that other net to be false
+		therefore we can clean the whole net! (clean meaning: all colours of the proven colour are penned in, every other colour is eliminated)
+	#2 a candidate is proven, and it is within one or more nets:
+		if a candidate is proven to be true, and it is within a net
+		we can prove that the whole colour is true and clean that whole net
+		this also means we can theoretically have a candidate within multiple nets
