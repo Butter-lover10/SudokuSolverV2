@@ -30,8 +30,7 @@ examples:
 this does also mean that [1] counts as a naked single! therefore you can remove 1 from all other cells in the unit
 on a 9x9 grid, you can only go up to a naked quad before it breaks into smaller naked sets. My theory is that the limit for this is grid size/2, rounded down
 when to use naked sets:
-these are very common! and because naked singles are a part of naked sets, you should use them on grid creation and run them every time a cell changes
-
+these are very common! and because naked singles are a part of naked sets, you should use them on grid creation and run them every time a cell change
 
 HIDDEN SETS 
 The inverse of naked sets, if a unit contains n cells has n amount of unique candidates occuring within those cells
