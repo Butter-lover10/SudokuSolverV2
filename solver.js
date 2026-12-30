@@ -21,14 +21,6 @@ function printPuzzle() {
   }
 }
 
-function scanGrid(method){// some methods are meant for a single cell, this runs them on all the cells
-  for (let row = 0; row < 9; row ++){
-    for (let column = 0; column < 9; column++){
-      method(row,column)
-    }
-  }
-}
-
 function remove(cell, number){// use to remove a number from the main grid
   for (let i = 0; i < cell.length; i++){
     if (cell[i] == number){
@@ -39,11 +31,20 @@ function remove(cell, number){// use to remove a number from the main grid
 }
 
 function pencilMarks(row,column) {// run with scanGrid
+  if (column > 8){
+    column = 0
+    row += 1
+  }
+  if (row > 8){
+    nakedSingles(0,0)
+    return
+  }
   if (sudoku[row][column] === 0){
     sudoku[row][column] = [1,2,3,4,5,6,7,8,9]
   }else{
     sudoku[row][column] = [sudoku[row][column]]
   }
+  pencilMarks(row , column + 1)
 }
 
 function visibleCells(cellRow, cellColumn, type, area, inclusive){ // type 1 = pens, type 2 = pencils, type 3 = all | area 1 = all, area 2 = columns, area 3 = rows, area 4 = boxes
@@ -191,6 +192,5 @@ function nakedSets(row,column,area){// run with affectVisible and scanGrid
   }
 }
 
-scanGrid(pencilMarks)
-nakedSingles(0,0)
+pencilMarks(0,0)
 printPuzzle()
